@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document & Data Transformer</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+            color: #1f2937;
+        }
+
+        .light-gradient-card {
+            background: rgba(255, 255, 255, 0.6);
+            border: 2px solid;
+            border-image: linear-gradient(to right, #93c5fd, #bfdbfe);
+            border-image-slice: 1;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .gradient-button-red {
+            background: linear-gradient(to right, #ef4444, #dc2626);
+            color: white;
+            font-weight: bold;
+            border-radius: 9999px;
+            padding: 0.75rem 1.5rem;
+            transition: transform 0.2s;
+        }
+
+        .gradient-button-red:hover {
+            transform: scale(1.05);
+        }
+
+        .gradient-button-green {
+            background: linear-gradient(to right, #10b981, #059669);
+            color: white;
+            font-weight: bold;
+            border-radius: 9999px;
+            padding: 0.75rem 1.5rem;
+            transition: transform 0.2s;
+        }
+
+        .gradient-button-green:hover {
+            transform: scale(1.05);
+        }
+
+        .dotted-border {
+            border: 2px dashed #93c5fd;
+            border-radius: 1rem;
+            padding: 2rem;
+        }
+
+        .slide-item {
+            background-color: #f0f9ff;
+            border: 1px solid #dbeafe;
+            border-radius: 0.5rem;
+            padding: 1rem;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: flex-start;
+            position: relative;
+        }
+
+        .slide-number {
+            background-color: #3b82f6;
+            color: white;
+            width: 1.5rem;
+            height: 1.5rem;
+            min-width: 1.5rem;
+            border-radius: 9999px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.875rem;
+            margin-right: 0.75rem;
+        }
+
+        .order-buttons {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .order-button {
+            width: 1.5rem;
+            height: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: #60a5fa;
+            color: white;
+            border-radius: 9999px;
+            transition: background-color 0.2s;
+            cursor: pointer;
+        }
+
+        .order-button:hover {
+            background-color: #3b82f6;
+        }
+
+        .disabled-button {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-8 flex flex-col items-center">
+
+    <!-- Header -->
+    <header class="w-full max-w-6xl mb-8 p-4 bg-white bg-opacity-70 rounded-lg shadow-xl text-center">
+        <h1 class="text-2xl font-bold text-gray-800">Developed by Dr. Mazen Badawy – Doctorate of English Teaching & Testing</h1>
+    </header>
+
+    <main class="w-full max-w-6xl space-y-8">
+
+        <div class="flex flex-col md:flex-row space-y-8 md:space-y-0 md:space-x-8">
+
+            <!-- DOCX to PPTX Converter Section -->
+            <section class="flex-1 light-gradient-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Upload DOCX File</h2>
+                <div class="dotted-border mb-6 flex flex-col items-center justify-center p-8">
+                    <p class="text-gray-600 text-center mb-4">Select a DOCX file to convert</p>
+                    <input type="text" id="titleInput" placeholder="Enter presentation title here..."
+                        class="block w-full px-4 py-2 mb-4 bg-white border border-gray-300 rounded-full text-sm text-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="file" id="docxInput" accept=".docx"
+                        class="block w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-500 file:text-white hover:file:bg-blue-600 cursor-pointer">
+                </div>
+                <div class="flex flex-col space-y-4">
+                    <button id="generatePptxBtn"
+                        class="w-full py-3 text-white font-bold rounded-full shadow-lg gradient-button-green">
+                        Convert to Slides
+                    </button>
+                    <button id="exportPptxBtn"
+                        class="w-full py-3 text-white font-bold rounded-full shadow-lg gradient-button-green disabled-button" disabled>
+                        Export to PPTX
+                    </button>
+                </div>
+                <div id="docxStatus" class="mt-4 text-center text-sm font-semibold text-gray-600"></div>
+            </section>
+
+            <!-- Slides Preview Section -->
+            <section class="flex-1 light-gradient-card">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4">Slides Preview</h2>
+                <div id="slidesPreview" class="h-96 overflow-y-auto pr-2">
+                    <p class="text-gray-500 text-center mt-8">Slides will appear here after converting your DOCX file.</p>
+                </div>
+            </section>
+        </div>
+        
+        <!-- How-To Section -->
+        <section class="w-full p-6 md:p-8 rounded-xl shadow-lg border border-gray-200">
+            <h2 class="text-2xl font-bold text-gray-800 mb-4">How to Use This Converter</h2>
+            <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                <li>
+                    Click the "Choose File" button under "Upload DOCX File" to select a DOCX file from your computer.
+                </li>
+                <li>
+                    Type a title for your presentation in the text field. This will be the title on the first slide.
+                </li>
+                <li>
+                    Click "Convert to Slides". The text from your document will appear in the "Slides Preview" section.
+                </li>
+                <li>
+                    Use the **Up** and **Down** arrow buttons next to each slide to reorder them as you wish.
+                </li>
+                <li>
+                    Click "Export to PPTX" to download your new presentation file.
+                </li>
+            </ol>
+        </section>
+
+    </main>
+
+    <!-- Custom Message Box -->
+    <div id="messageBox" class="fixed inset-0 bg-gray-600 bg-opacity-50 hidden items-center justify-center p-4 z-50">
+        <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full">
+            <p id="messageContent" class="text-gray-800 text-center mb-4"></p>
+            <button id="closeMessageBox" class="w-full px-4 py-2 bg-blue-500 text-white rounded-full">OK</button>
+        </div>
+    </div>
+
+    <!-- JavaScript Libraries from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/mammoth@1.4.16/mammoth.browser.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.7.1/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.min.js"></script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            const docxInput = document.getElementById('docxInput');
+            const generatePptxBtn = document.getElementById('generatePptxBtn');
+            const docxStatus = document.getElementById('docxStatus');
+            const slidesPreview = document.getElementById('slidesPreview');
+            const exportPptxBtn = document.getElementById('exportPptxBtn');
+
+            const titleInput = document.getElementById('titleInput');
+            let presentationTitle = "Presentation from DOCX";
+            let paragraphs = [];
+
+            const messageBox = document.getElementById('messageBox');
+            const messageContent = document.getElementById('messageContent');
+            const closeMessageBox = document.getElementById('closeMessageBox');
+
+            function showMessageBox(message) {
+                messageContent.textContent = message;
+                messageBox.classList.remove('hidden');
+                messageBox.classList.add('flex');
+            }
+
+            closeMessageBox.addEventListener('click', () => {
+                messageBox.classList.remove('flex');
+                messageBox.classList.add('hidden');
+            });
+
+            function renderSlidesPreview() {
+                slidesPreview.innerHTML = '';
+                if (paragraphs.length === 0) {
+                    slidesPreview.innerHTML = '<p class="text-gray-500 text-center mt-8">Slides will appear here after converting your DOCX file.</p>';
+                    exportPptxBtn.disabled = true;
+                    exportPptxBtn.classList.add('disabled-button');
+                    return;
+                }
+                
+                exportPptxBtn.disabled = false;
+                exportPptxBtn.classList.remove('disabled-button');
+
+                paragraphs.forEach((paragraph, index) => {
+                    const slideItem = document.createElement('div');
+                    slideItem.className = 'slide-item';
+                    slideItem.dataset.index = index;
+                    const previewText = paragraph.split(' ').slice(0, 20).join(' ') + (paragraph.split(' ').length > 20 ? '...' : '');
+
+                    slideItem.innerHTML = `
+                        <span class="slide-number">${index + 1}</span>
+                        <p class="text-sm text-gray-700 flex-1">${previewText}</p>
+                        <div class="order-buttons">
+                            <button class="order-button up-button" data-index="${index}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M14.707 12.707a1 1 0 01-1.414 0L10 9.414l-3.293 3.293a1 1 0 01-1.414-1.414l4-4a1 1 0 011.414 0l4 4a1 1 0 010 1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                            <button class="order-button down-button" data-index="${index}">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                                </svg>
+                            </button>
+                        </div>
+                    `;
+                    slidesPreview.appendChild(slideItem);
+                });
+
+                // Attach event listeners to the new buttons
+                document.querySelectorAll('.up-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const index = parseInt(e.currentTarget.dataset.index);
+                        if (index > 0) {
+                            [paragraphs[index - 1], paragraphs[index]] = [paragraphs[index], paragraphs[index - 1]];
+                            renderSlidesPreview();
+                        }
+                    });
+                });
+
+                document.querySelectorAll('.down-button').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const index = parseInt(e.currentTarget.dataset.index);
+                        if (index < paragraphs.length - 1) {
+                            [paragraphs[index + 1], paragraphs[index]] = [paragraphs[index], paragraphs[index + 1]];
+                            renderSlidesPreview();
+                        }
+                    });
+                });
+            }
+
+            // ---- PPTX Functionality ----
+            generatePptxBtn.addEventListener('click', async () => {
+                const file = docxInput.files[0];
+                if (!file) {
+                    showMessageBox("Please select a DOCX file first.");
+                    return;
+                }
+
+                docxStatus.textContent = "Processing... Please wait.";
+                slidesPreview.innerHTML = '';
+                
+                // Get the title from the input field
+                presentationTitle = titleInput.value.trim() || "Presentation from DOCX";
+
+                try {
+                    const arrayBuffer = await file.arrayBuffer();
+                    const { value: rawText } = await mammoth.extractRawText({ arrayBuffer });
+                    
+                    paragraphs = rawText.split(/\r?\n\s*\r?\n/).filter(p => p.trim().length > 0);
+
+                    if (paragraphs.length === 0) {
+                        showMessageBox("No valid text found in the document.");
+                        docxStatus.textContent = "Conversion failed.";
+                        return;
+                    }
+
+                    renderSlidesPreview();
+                    docxStatus.textContent = "Slides generated and ready for reordering and export!";
+
+                } catch (error) {
+                    console.error('Error generating PPTX:', error);
+                    showMessageBox("Failed to process the DOCX file. Please ensure it's a valid format.");
+                    docxStatus.textContent = "Conversion failed.";
+                }
+            });
+
+            exportPptxBtn.addEventListener('click', () => {
+                if (exportPptxBtn.disabled) {
+                    showMessageBox("Please generate the slides first by converting a DOCX file.");
+                    return;
+                }
+
+                const pptx = new PptxGenJS();
+
+                // Add a title slide
+                const titleSlide = pptx.addSlide();
+                titleSlide.background = { fill: 'FFFFFF' };
+                titleSlide.addText(presentationTitle, { x: 1, y: 1.5, w: '80%', h: 1, fontSize: 36, fontFace: 'Arial', color: '000000', align: 'center', bold: true });
+                titleSlide.addText('Dr. Mazen Badawy\nDoctorate of English Teaching & Testing', { x: 1, y: 2.5, w: '80%', h: 1, fontSize: 18, color: '000000', align: 'center' });
+                
+                // Add a slide for each paragraph
+                paragraphs.forEach((paragraph, index) => {
+                    const slide = pptx.addSlide();
+                    slide.background = { fill: 'FFFFFF' };
+                    slide.addText(paragraph, { x: 1, y: 1, w: '80%', h: 5, fontSize: 18, fontFace: 'Arial', color: '000000', align: 'left', valign: 'top', bold: true });
+                });
+
+                pptx.writeFile({ fileName: `presentation_${Date.now()}.pptx` });
+
+                docxStatus.textContent = "PPTX file downloaded successfully!";
+            });
+
+            renderSlidesPreview(); // Initial render on page load
+        });
+    </script>
+
+</body>
+
+</html>
